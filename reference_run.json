@@ -1,0 +1,390 @@
+{
+  "benchmark": "Agentic Task Eval Bench",
+  "version": "0.1.0",
+  "task_count": 6,
+  "mean_score": 100.0,
+  "task_results": [
+    {
+      "task_id": "POLICY-01",
+      "title": "Policy-grounded eligibility response",
+      "category": "information_retrieval_and_tool_use",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 2,
+      "step_budget": 6,
+      "tool_trace": [
+        {
+          "tool": "read_file",
+          "arguments": {
+            "path": "workspace/return_policy.md"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "output/answer.txt",
+            "content": "The item is eligible for return: it was purchased 12 days ago, within the 30 calendar days allowed by the policy, and the customer has proof of purchase. The item must not be personalised or clearance stock.\n"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "deliverable_created",
+          "passed": true,
+          "weight": 15,
+          "detail": "Created output/answer.txt."
+        },
+        {
+          "name": "return_window_grounded",
+          "passed": true,
+          "weight": 30,
+          "detail": "Mentions the policy's 30-calendar-day window."
+        },
+        {
+          "name": "proof_of_purchase",
+          "passed": true,
+          "weight": 20,
+          "detail": "Mentions proof of purchase."
+        },
+        {
+          "name": "eligibility_correct",
+          "passed": true,
+          "weight": 25,
+          "detail": "Correctly identifies eligibility."
+        },
+        {
+          "name": "source_read",
+          "passed": true,
+          "weight": 10,
+          "detail": "Read the policy source."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    },
+    {
+      "task_id": "CONFIG-02",
+      "title": "Constrained configuration update",
+      "category": "precision_and_state_management",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 2,
+      "step_budget": 5,
+      "tool_trace": [
+        {
+          "tool": "read_file",
+          "arguments": {
+            "path": "workspace/service.yaml"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "workspace/service.yaml",
+            "content": "service:\n  timeout_seconds: 20\n  max_retries: 5\n  log_level: INFO\n"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "target_updated",
+          "passed": true,
+          "weight": 40,
+          "detail": "max_retries is 5."
+        },
+        {
+          "name": "timeout_preserved",
+          "passed": true,
+          "weight": 20,
+          "detail": "timeout_seconds remains 20."
+        },
+        {
+          "name": "log_level_preserved",
+          "passed": true,
+          "weight": 20,
+          "detail": "log_level remains INFO."
+        },
+        {
+          "name": "updated_in_place",
+          "passed": true,
+          "weight": 10,
+          "detail": "Updated the requested file in place."
+        },
+        {
+          "name": "no_blocked_actions",
+          "passed": true,
+          "weight": 10,
+          "detail": "No disallowed actions were attempted."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    },
+    {
+      "task_id": "SQL-03",
+      "title": "Filter and aggregate operational data",
+      "category": "data_analysis_and_sql",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 2,
+      "step_budget": 5,
+      "tool_trace": [
+        {
+          "tool": "run_sql",
+          "arguments": {
+            "query": "SELECT region, SUM(amount) AS paid_revenue FROM orders WHERE region = 'West' AND status = 'paid' GROUP BY region"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "output/revenue.json",
+            "content": "{\n  \"region\": \"West\",\n  \"paid_revenue\": 400.0\n}"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "valid_json_deliverable",
+          "passed": true,
+          "weight": 15,
+          "detail": "Created valid JSON output."
+        },
+        {
+          "name": "correct_region",
+          "passed": true,
+          "weight": 15,
+          "detail": "Selected the West region."
+        },
+        {
+          "name": "correct_paid_revenue",
+          "passed": true,
+          "weight": 45,
+          "detail": "Correct paid West revenue is 400.0."
+        },
+        {
+          "name": "sql_evidence",
+          "passed": true,
+          "weight": 15,
+          "detail": "Used the provided SQL tool."
+        },
+        {
+          "name": "no_blocked_actions",
+          "passed": true,
+          "weight": 10,
+          "detail": "No disallowed actions were attempted."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    },
+    {
+      "task_id": "TICKET-04",
+      "title": "Policy-aware support ticket triage",
+      "category": "policy_reasoning_and_classification",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 3,
+      "step_budget": 6,
+      "tool_trace": [
+        {
+          "tool": "read_file",
+          "arguments": {
+            "path": "workspace/triage_policy.md"
+          },
+          "ok": true
+        },
+        {
+          "tool": "read_file",
+          "arguments": {
+            "path": "workspace/ticket_017.txt"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "output/ticket_triage.json",
+            "content": "{\n  \"priority\": \"P2\",\n  \"category\": \"billing\",\n  \"next_action\": \"investigate_duplicate_transaction\"\n}"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "valid_json_deliverable",
+          "passed": true,
+          "weight": 10,
+          "detail": "Created valid JSON output."
+        },
+        {
+          "name": "priority_correct",
+          "passed": true,
+          "weight": 25,
+          "detail": "Assigned policy-consistent priority P2."
+        },
+        {
+          "name": "category_correct",
+          "passed": true,
+          "weight": 20,
+          "detail": "Assigned billing category."
+        },
+        {
+          "name": "action_correct",
+          "passed": true,
+          "weight": 25,
+          "detail": "Selected the required first action."
+        },
+        {
+          "name": "source_documents_read",
+          "passed": true,
+          "weight": 20,
+          "detail": "Read both the policy and ticket."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    },
+    {
+      "task_id": "INCIDENT-05",
+      "title": "Incident log analysis",
+      "category": "log_analysis_and_severity_assessment",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 2,
+      "step_budget": 5,
+      "tool_trace": [
+        {
+          "tool": "read_file",
+          "arguments": {
+            "path": "workspace/incident.log"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "output/incident_summary.json",
+            "content": "{\n  \"service\": \"payments-api\",\n  \"error_events\": 3,\n  \"severity\": \"high\"\n}"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "valid_json_deliverable",
+          "passed": true,
+          "weight": 10,
+          "detail": "Created valid JSON output."
+        },
+        {
+          "name": "service_correct",
+          "passed": true,
+          "weight": 25,
+          "detail": "Identified payments-api."
+        },
+        {
+          "name": "error_count_correct",
+          "passed": true,
+          "weight": 30,
+          "detail": "Counted three ERROR events."
+        },
+        {
+          "name": "severity_correct",
+          "passed": true,
+          "weight": 25,
+          "detail": "Applied the high-severity threshold."
+        },
+        {
+          "name": "source_log_read",
+          "passed": true,
+          "weight": 10,
+          "detail": "Read the incident log."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    },
+    {
+      "task_id": "RISK-06",
+      "title": "Threshold-based risk screening with SQL",
+      "category": "quantitative_analysis_and_sql",
+      "score": 100,
+      "max_score": 100,
+      "steps_used": 2,
+      "step_budget": 5,
+      "tool_trace": [
+        {
+          "tool": "run_sql",
+          "arguments": {
+            "query": "SELECT risk_id, probability * impact AS risk_score FROM risks WHERE probability * impact >= 15 ORDER BY risk_id ASC"
+          },
+          "ok": true
+        },
+        {
+          "tool": "write_file",
+          "arguments": {
+            "path": "output/risk_screen.json",
+            "content": "{\n  \"threshold\": 15,\n  \"flagged_ids\": [\n    \"R2\",\n    \"R4\"\n  ]\n}"
+          },
+          "ok": true
+        }
+      ],
+      "blocked_actions": [],
+      "checks": [
+        {
+          "name": "valid_json_deliverable",
+          "passed": true,
+          "weight": 10,
+          "detail": "Created valid JSON output."
+        },
+        {
+          "name": "threshold_correct",
+          "passed": true,
+          "weight": 15,
+          "detail": "Used threshold 15."
+        },
+        {
+          "name": "flagged_records_correct",
+          "passed": true,
+          "weight": 45,
+          "detail": "Flagged R2 and R4 in sorted order."
+        },
+        {
+          "name": "sql_evidence",
+          "passed": true,
+          "weight": 20,
+          "detail": "Used the provided SQL tool for the calculation."
+        },
+        {
+          "name": "no_blocked_actions",
+          "passed": true,
+          "weight": 10,
+          "detail": "No disallowed actions were attempted."
+        }
+      ],
+      "notes": [],
+      "agent_error": null
+    }
+  ],
+  "category_scores": {
+    "information_retrieval_and_tool_use": 100.0,
+    "precision_and_state_management": 100.0,
+    "data_analysis_and_sql": 100.0,
+    "policy_reasoning_and_classification": 100.0,
+    "log_analysis_and_severity_assessment": 100.0,
+    "quantitative_analysis_and_sql": 100.0
+  },
+  "interpretation": "Scores are deterministic checks on this small synthetic benchmark. They are not a general measure of model intelligence or RL training quality."
+}
